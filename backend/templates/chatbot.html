@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindWell AI - Chatbot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-container">
+    <nav class="sidebar">
+        <h2 class="logo">🌿 MindWell</h2>
+        <ul>
+            <li><a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a></li>
+            <li><a href="{{ url_for('journal') }}" class="{% if request.endpoint == 'journal' %}active{% endif %}">Journal</a></li>
+            <li><a href="{{ url_for('chatbot') }}" class="{% if request.endpoint == 'chatbot' %}active{% endif %}">AI Chat</a></li>
+            <li><a href="{{ url_for('counselors') }}" class="{% if request.endpoint == 'counselors' %}active{% endif %}">Counselors</a></li>
+            <li><a href="{{ url_for('profile') }}" class="{% if request.endpoint == 'profile' %}active{% endif %}">Profile</a></li>
+            <li><a href="#" onclick="logout()">Logout</a></li>
+        </ul>
+    </nav>
+    <main class="main-content">
+        <h1>Chat with MindWell AI 🤖</h1>
+        <div id="chatWindow" class="chat-window"></div>
+        <div class="chat-input-area">
+            <input type="text" id="chatInput" placeholder="Type or speak your message..." />
+            <div class="voice-controls">
+                <button id="speechInputBtn" title="Speak to the chatbot">🎤</button>
+                <select id="languageSelect">
+                    <option value="en-IN">English (India)</option>
+                    <option value="hi-IN">Hindi</option>
+                    <option value="bn-IN">Bengali</option>
+                    <option value="mr-IN">Marathi</option>
+                    <option value="ta-IN">Tamil</option>
+                    <option value="te-IN">Telugu</option>
+                    <option value="kn-IN">Kannada</option>
+                    <option value="gu-IN">Gujarati</option>
+                </select>
+                <button id="sendBtn">Send</button>
+            </div>
+        </div>
+    </main>
+</div>
+<script>
+    function logout() {
+        localStorage.removeItem("user");
+        window.location.href = "{{ url_for('home') }}";
+    }
+    document.addEventListener("DOMContentLoaded", () => {
+        const user = JSON.parse(localStorage.getItem("user"));
+        if (!user || !user.username) {
+            window.location.href = "{{ url_for('home') }}";
+            return;
+        }
+    });
+    const chatWindow = document.getElementById("chatWindow");
+    const chatInput = document.getElementById("chatInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const speechInputBtn = document.getElementById("speechInputBtn");
+    const languageSelect = document.getElementById("languageSelect");
+    let conversationContext = "";
+    let isListening = false;
+    let recognition;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const SpeechSynthesis = window.speechSynthesis;
+    if (!SpeechRecognition) {
+        speechInputBtn.style.display = 'none';
+        console.warn("Web Speech API not supported in this browser.");
+    }
+    if (!SpeechSynthesis) {
+        console.warn("Speech Synthesis not supported in this browser.");
+    }
+    if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        recognition.onstart = () => {
+            isListening = true;
+            speechInputBtn.textContent = '🔴';
+            chatInput.placeholder = 'Listening...';
+        };
+        recognition.onend = () => {
+            isListening = false;
+            speechInputBtn.textContent = '🎤';
+            chatInput.placeholder = 'Type or speak your message...';
+        };
+        recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            chatInput.value = transcript;
+            sendMessage(transcript);
+        };
+        recognition.onerror = (event) => {
+            console.error('Speech recognition error', event.error);
+            isListening = false;
+            speechInputBtn.textContent = '🎤';
+            chatInput.placeholder = 'Type or speak your message...';
+            addBotMessage("Sorry, I didn't catch that. Can you please repeat?");
+        };
+    }
+    speechInputBtn.addEventListener("click", () => {
+        if (isListening) {
+            recognition.stop();
+        } else {
+            const selectedLang = languageSelect.value;
+            recognition.lang = selectedLang;
+            recognition.start();
+        }
+    });
+    sendBtn.addEventListener("click", () => {
+        const message = chatInput.value.trim();
+        if (message) {
+            sendMessage(message);
+        }
+    });
+    chatInput.addEventListener("keypress", (event) => {
+        if (event.key === "Enter") {
+            const message = chatInput.value.trim();
+            if (message) {
+                sendMessage(message);
+            }
+        }
+    });
+    async function sendMessage(message) {
+        addUserMessage(message);
+        try {
+            const selectedLang = languageSelect.value;
+            const response = await fetch("{{ url_for('chat') }}", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: message, context: conversationContext, lang: selectedLang })
+            });
+            const data = await response.json();
+            conversationContext = data.context || "";
+            addBotMessage(data.response);
+            if (SpeechSynthesis) {
+                speakResponse(data.response, selectedLang);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            addBotMessage("Oops! Something went wrong. Please try again.");
+        }
+    }
+    function addUserMessage(message) {
+        const userMessageDiv = document.createElement("div");
+        userMessageDiv.classList.add("user-msg");
+        userMessageDiv.textContent = message;
+        chatWindow.appendChild(userMessageDiv);
+        chatInput.value = "";
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+    function addBotMessage(message) {
+        const aiMessageDiv = document.createElement("div");
+        aiMessageDiv.classList.add("bot-msg");
+        aiMessageDiv.textContent = message;
+        chatWindow.appendChild(aiMessageDiv);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+    }
+    function speakResponse(text, lang) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = lang;
+        SpeechSynthesis.speak(utterance);
+    }
+</script>
+</body>
+</html>

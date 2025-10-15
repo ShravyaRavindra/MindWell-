@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindWell AI - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+
+<div class="app-container">
+    <nav class="sidebar">
+    <h2 class="logo">🌿 MindWell</h2>
+    <ul>
+        <li><a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a></li>
+        <li><a href="{{ url_for('journal') }}" class="{% if request.endpoint == 'journal' %}active{% endif %}">Journal</a></li>
+        <li><a href="{{ url_for('chatbot') }}" class="{% if request.endpoint == 'chatbot' %}active{% endif %}">AI Chat</a></li>
+        <li><a href="{{ url_for('counselors') }}" class="{% if request.endpoint == 'counselors' %}active{% endif %}">Counselors</a></li>
+        <li><a href="{{ url_for('profile') }}" class="{% if request.endpoint == 'profile' %}active{% endif %}">Profile</a></li>
+        <li><a href="#" onclick="logout()">Logout</a></li>
+    </ul>
+</nav>
+        
+
+    <main class="main-content">
+        <h1>Your Dashboard</h1>
+        <p>Welcome back, <span id="username">User</span> 🌸</p>
+
+        <div class="dashboard-cards">
+            <div class="dashboard-card">
+                <h3>Stress Index</h3>
+                <p id="stressScore">--</p>
+            </div>
+            <div class="dashboard-card">
+                <h3>Mood Score</h3>
+                <p id="moodScore">--</p>
+            </div>
+            <div class="dashboard-card">
+                <h3>Heart Rate</h3>
+                <p id="heartRate">-- bpm</p>
+            </div>
+            <div class="dashboard-card">
+                <h3>Steps</h3>
+                <p id="stepsCount">--</p>
+            </div>
+        </div>
+
+        <div class="upload-sections">
+            <div class="wearable-section">
+                <h2>Upload Watch Data (CSV)</h2>
+                <input type="file" id="csvFile" accept=".csv" />
+                <button id="uploadBtn">Upload & Analyze</button>
+                <div id="csvResult" class="result-box"></div>
+            </div>
+
+            <div class="wearable-section">
+                <h2>Upload Additional Data (JSON)</h2>
+                <input type="file" id="wearableInput" accept=".json" />
+                <button id="uploadWearableBtn">Upload & Analyze</button>
+                <div id="wearableResult" class="result-box"></div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    function logout() {
+    localStorage.removeItem("user");
+    window.location.href = "{{ url_for('home') }}"; // This now points to the Flask route
+}
+
+    function updateDashboardCards(data) {
+        document.getElementById('stepsCount').textContent = data.steps;
+        document.getElementById('heartRate').textContent = `${data.avg_heart_rate} bpm`;
+        document.getElementById('stressScore').textContent = data.stress_level;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const user = JSON.parse(localStorage.getItem("user"));
+        if (!user || !user.username) {
+            window.location.href = "index.html";
+            return;
+        }
+        document.getElementById("username").textContent = user.username;
+    });
+
+    document.getElementById('uploadBtn').addEventListener('click', async () => {
+        const fileInput = document.getElementById('csvFile');
+        const resultDiv = document.getElementById('csvResult');
+
+        const user = JSON.parse(localStorage.getItem("user"));
+        const username = user ? user.username : null;
+
+        if (!fileInput.files.length) {
+            resultDiv.textContent = "Please select a CSV file first.";
+            return;
+        }
+
+        if (!username) {
+            resultDiv.textContent = "User not logged in. Please log in again.";
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('file', fileInput.files[0]);
+        formData.append('username', username);
+
+        try {
+            const response = await fetch('http://127.0.0.1:5000/upload_wearable_csv', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+            
+            if (data.error) {
+                resultDiv.textContent = `Error: ${data.error}`;
+            } else {
+                updateDashboardCards(data);
+
+                resultDiv.innerHTML = `
+                    <h3>📊 Health Summary</h3>
+                    <p><strong>Steps:</strong> ${data.steps ?? '--'}</p>
+                    <p><strong>Average Heart Rate:</strong> ${data.avg_heart_rate ?? '--'} bpm</p>
+                    <p><strong>Estimated Sleep Hours:</strong> ${data.sleep_hours ?? '--'} hrs</p>
+                    <p><strong>Stress Level:</strong> ${data.stress_level ?? '--'}</p>
+                `;
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            resultDiv.textContent = 'Error connecting to server.';
+        }
+    });
+</script>
+
+</body>
+</html>

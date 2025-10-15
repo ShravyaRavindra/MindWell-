@@ -1,0 +1,388 @@
+/* === Login / Register Section === */
+.auth-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: linear-gradient(to right, #6a11cb, #2575fc);
+    font-family: 'Poppins', sans-serif;
+    padding: 20px; /* Add padding to prevent card from touching edges */
+}
+.auth-card {
+    background: #fff;
+    padding: 40px; /* Increased padding */
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    text-align: center;
+    width: 350px;
+    transition: transform 0.3s ease;
+}
+.auth-card:hover {
+    transform: translateY(-5px);
+}
+.auth-card h1 {
+    margin-bottom: 10px;
+    color: #333;
+    font-weight: 600;
+}
+.auth-subtitle {
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+    color: #666;
+}
+.auth-card input {
+    width: 100%;
+    padding: 12px 15px;
+    margin: 10px 0;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    font-size: 0.9rem;
+}
+.auth-card input:focus {
+    border-color: #2575fc;
+    outline: none;
+    box-shadow: 0 0 5px rgba(37,117,252,0.3);
+}
+.auth-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 15px;
+}
+.auth-buttons button {
+    flex: 1;
+    padding: 10px;
+    margin: 5px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #fff;
+    font-weight: 500;
+    transition: background 0.3s ease, transform 0.2s ease;
+}
+#loginBtn {
+    background: #2575fc;
+}
+#loginBtn:hover {
+    background: #0b4ed7;
+    transform: translateY(-2px);
+}
+#registerBtn {
+    background: #6a11cb;
+}
+#registerBtn:hover {
+    background: #4a0fb5;
+    transform: translateY(-2px);
+}
+.auth-message {
+    margin-top: 15px;
+    font-size: 0.85rem;
+    color: #e74c3c;
+}
+
+/* === Global Layout === */
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: #f4f6f8;
+    color: #333;
+}
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+.sidebar {
+    width: 250px; /* Increased sidebar width for better spacing */
+    background: linear-gradient(135deg, #3f51b5, #5c6bc0);
+    color: white;
+    padding: 2rem 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: fixed;
+    height: 100%;
+    top: 0;
+    left: 0;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+}
+.sidebar .logo {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 2rem;
+}
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+    width: 100%;
+}
+.sidebar ul li {
+    margin: 15px 0;
+}
+.sidebar ul li a {
+    color: white;
+    text-decoration: none;
+    display: block;
+    padding: 10px 15px;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+.sidebar ul li a:hover,
+.sidebar ul li a.active {
+    background: rgba(255, 255, 255, 0.2);
+}
+.main-content {
+    margin-left: 250px; /* Adjust this to match your sidebar's width */
+    padding: 2.5rem;   /* Increased padding for more space */
+    flex-grow: 1;
+    background: #f8f9fd;
+    color: #333;
+}
+.result-box {
+    margin-top: 20px;
+    padding: 15px;
+    background: #e0f7fa;
+    border-radius: 10px;
+}
+
+/* === Dashboard Styles === */
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem; /* Increased gap */
+    margin-top: 2rem;
+}
+.dashboard-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    text-align: center;
+}
+.dashboard-card h3 {
+    color: #3f51b5;
+    font-weight: 600;
+}
+.upload-sections {
+    margin-top: 2rem;
+}
+.wearable-section {
+    background: white;
+    padding: 1.5rem; /* Increased padding */
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+}
+.wearable-section h2 {
+    font-size: 1.5rem;
+    color: #4A90E2;
+    margin-bottom: 10px;
+}
+.wearable-section input {
+    padding: 8px;
+    margin-right: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+.wearable-section button {
+    background-color: #4A90E2;
+    color: white;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+.wearable-section button:hover {
+    background-color: #357ABD;
+}
+
+/* === Journal Styles === */
+/* === Journal Styles === */
+#journaling textarea {
+    width: 100%;
+    min-height: 200px;
+    padding: 1.5rem;
+    border-radius: 15px;
+    border: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    resize: vertical;
+    font-size: 1rem;
+    font-family: 'Poppins', sans-serif;
+    transition: box-shadow 0.3s ease;
+}
+#journaling textarea:focus {
+    outline: none;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+}
+
+.main-content button#analyzeBtn {
+    /* Use a more specific selector to avoid conflicts */
+    margin-top: 1.5rem;
+    padding: 15px 30px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(45deg, #3f51b5, #5c6bc0); /* Vibrant gradient */
+    color: #fff;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.main-content button#analyzeBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+}
+
+/* === Chatbot Styles === */
+.chat-window {
+    background: white;
+    padding: 1rem;
+    height: 400px;
+    overflow-y: auto;
+    border-radius: 10px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+    margin-bottom: 1rem;
+}
+.chat-input-area {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.chat-input-area input {
+    flex-grow: 1;
+    border-radius: 20px;
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+}
+.chat-input-area button {
+    padding: 10px 20px;
+    border-radius: 20px;
+    border: none;
+    background: #3f51b5; /* Enhanced send button color */
+    color: white;
+    cursor: pointer;
+}
+.chat-input-area button:hover {
+    background: #303f9f;
+}
+.voice-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.user-msg, .bot-msg {
+    margin: 8px 0;
+    padding: 12px; /* Increased padding */
+    border-radius: 15px; /* More rounded corners */
+    max-width: 80%;
+    word-wrap: break-word; /* Prevents overflow */
+}
+.user-msg {
+    background: #3f51b5;
+    color: white;
+    margin-left: auto;
+}
+.bot-msg {
+    background: #e8eaf6;
+    color: #333;
+}
+
+/* === Counselor Styles === */
+.counselor-cards-container {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    margin-top: 2rem;
+}
+.counselor-card {
+    background: #fff;
+    padding: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.counselor-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+}
+.counselor-card h3 {
+    color: #3f51b5;
+    margin-top: 0;
+}
+.counselor-card .reviews {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #eee;
+}
+.counselor-card .reviews p {
+    font-size: 0.9em;
+    font-style: italic;
+    color: #555;
+    margin: 5px 0;
+}
+.counselor-card .connect-btn {
+    background: #4CAF50;
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 600;
+    margin-top: 20px;
+    transition: background 0.3s ease, transform 0.2s ease;
+}
+.counselor-card .connect-btn:hover {
+    background: #45a049;
+    transform: translateY(-2px);
+}
+
+/* === User Profile Styles === */
+.profile-section {
+    margin-top: 2rem;
+}
+.profile-section h3 {
+    color: #3f51b5;
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+}
+.profile-card-container {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+.profile-card {
+    background: #fff;
+    padding: 1.5rem;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+.profile-card h4 {
+    margin-top: 0;
+    color: #555;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 0.5rem;
+}
+.profile-card ul {
+    list-style-type: none;
+    padding: 0;
+}
+.profile-card ul li {
+    background: #f8f9fd;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+}
+.chart-container {
+    background: #fff;
+    padding: 1.5rem;
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    margin-bottom: 2rem;
+}
+.chart-container h4 {
+    margin-top: 0;
+    color: #555;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 0.5rem;
+}

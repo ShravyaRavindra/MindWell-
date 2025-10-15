@@ -1,0 +1,24 @@
+{
+  "name": "mindwell-starter",
+  "version": "1.0.0",
+  "description": "MindWell AI Desktop App for Hackathon",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SampreethSShetty/MindWell-.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/SampreethSShetty/MindWell-/issues"
+  },
+  "homepage": "https://github.com/SampreethSShetty/MindWell-#readme",
+  "devDependencies": {
+    "electron": "^38.2.2"
+  }
+}

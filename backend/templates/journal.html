@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MindWell AI - Journal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  
+</head>
+<body>
+<div class="app-container">
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <h2 class="logo">🌿 MindWell</h2>
+    <ul>
+        <li><a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a></li>
+        <li><a href="{{ url_for('journal') }}" class="{% if request.endpoint == 'journal' %}active{% endif %}">Journal</a></li>
+        <li><a href="{{ url_for('chatbot') }}" class="{% if request.endpoint == 'chatbot' %}active{% endif %}">AI Chat</a></li>
+        <li><a href="{{ url_for('counselors') }}" class="{% if request.endpoint == 'counselors' %}active{% endif %}">Counselors</a></li>
+        <li><a href="{{ url_for('profile') }}" class="{% if request.endpoint == 'profile' %}active{% endif %}">Profile</a></li>
+        <li><a href="#" onclick="logout()">Logout</a></li>
+    </ul>
+</nav>
+
+  <!-- Main -->
+  <main class="main-content">
+    <h1>Your Daily Journal</h1>
+    <p>Express your thoughts, reflect on your day, and let AI analyze your emotions.</p>
+
+    <textarea id="journalInput" rows="8" placeholder="Write how you feel today..."></textarea>
+    <button id="analyzeBtn">Analyze Emotions</button>
+    <div id="journalResult" class="result-box"></div>
+  </main>
+</div>
+
+<script>
+function logout() {
+  localStorage.removeItem("user");
+  window.location.href = "index.html";
+}
+
+function logout() {
+        localStorage.removeItem("user");
+        window.location.href = "index.html";
+    }
+
+    // Ensures the user is logged in before they can access the page
+    document.addEventListener("DOMContentLoaded", () => {
+        const user = JSON.parse(localStorage.getItem("user"));
+        if (!user || !user.username) {
+            window.location.href = "index.html";
+            return;
+        }
+    });
+
+    // Event listener for the "Analyze Emotions" button
+    document.getElementById("analyzeBtn").addEventListener("click", async () => {
+        const text = document.getElementById("journalInput").value;
+        const resultDiv = document.getElementById("journalResult");
+
+        // Simple client-side validation
+        if (!text.trim()) {
+            resultDiv.textContent = "Please write something to analyze.";
+            return;
+        }
+
+        const user = JSON.parse(localStorage.getItem("user"));
+        const username = user ? user.username : null;
+
+        if (!username) {
+            resultDiv.textContent = "Error: User not logged in.";
+            return;
+        }
+
+        try {
+            // Send the journal entry to the backend for analysis
+            const response = await fetch("http://127.0.0.1:5000/analyze", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ entry: text, username: username })
+            });
+
+            const data = await response.json();
+
+            // Display the analysis results
+            if (response.ok) {
+                resultDiv.innerHTML = `
+                    <h3>📊 Analysis Complete</h3>
+                    <p><strong>Your Mood:</strong> ${data.mood}</p>
+                    <p><strong>Mood Score:</strong> ${data.mood_score}</p>
+                    <p><strong>Advice:</strong> ${data.advice}</p>
+                `;
+            } else {
+                resultDiv.textContent = data.error || "Analysis failed.";
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            resultDiv.textContent = "Error connecting to server.";
+        }
+    });
+</script>
+</body>
+</html>
+

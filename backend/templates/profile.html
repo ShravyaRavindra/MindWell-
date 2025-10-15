@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindWell AI - Profile</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="app-container">
+    <nav class="sidebar">
+    <h2 class="logo">🌿 MindWell</h2>
+    <ul>
+        <li><a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a></li>
+        <li><a href="{{ url_for('journal') }}" class="{% if request.endpoint == 'journal' %}active{% endif %}">Journal</a></li>
+        <li><a href="{{ url_for('chatbot') }}" class="{% if request.endpoint == 'chatbot' %}active{% endif %}">AI Chat</a></li>
+        <li><a href="{{ url_for('counselors') }}" class="{% if request.endpoint == 'counselors' %}active{% endif %}">Counselors</a></li>
+        <li><a href="{{ url_for('profile') }}" class="{% if request.endpoint == 'profile' %}active{% endif %}">Profile</a></li>
+        <li><a href="#" onclick="logout()">Logout</a></li>
+    </ul>
+</nav>
+
+    <main class="main-content">
+        <h1>User Profile</h1>
+        <p>Your personal journey insights.</p>
+        
+        <div class="profile-section" id="profileSection">
+            <h3 id="profileUsername"></h3>
+            
+            <div class="chart-container">
+                <h4>Stress Index Over Time</h4>
+                <canvas id="stressChart"></canvas>
+            </div>
+
+            <div class="profile-card-container">
+                <div class="profile-card">
+                    <h4>Mood History</h4>
+                    <ul id="moodList"></ul>
+                </div>
+                <div class="profile-card">
+                    <h4>Wearable Data</h4>
+                    <ul id="wearableList"></ul>
+                </div>
+            </div>
+            
+            <div id="loadingMessage">Loading profile data...</div>
+            <div id="errorMessage" style="display:none; color: red;">Failed to load profile. Please log in again.</div>
+        </div>
+    </main>
+</div>
+
+<script>
+    function logout() {
+        localStorage.removeItem("user");
+        window.location.href = "index.html";
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        const user = JSON.parse(localStorage.getItem("user"));
+        if (!user || !user.username) {
+            window.location.href = "index.html";
+            return;
+        }
+        document.getElementById("profileUsername").textContent = user.username;
+        fetchUserProfile(user.username);
+    });
+
+    async function fetchUserProfile(username) {
+        const loadingMessage = document.getElementById("loadingMessage");
+        const errorMessage = document.getElementById("errorMessage");
+        const moodList = document.getElementById("moodList");
+        const wearableList = document.getElementById("wearableList");
+
+        // Clear previous content and show loading message
+        moodList.innerHTML = '';
+        wearableList.innerHTML = '';
+        loadingMessage.style.display = 'block';
+        errorMessage.style.display = 'none';
+
+        try {
+            const response = await fetch(`http://127.0.0.1:5000/profile/${username}`);
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            const data = await response.json();
+            
+            loadingMessage.style.display = 'none';
+
+            // Display Mood History
+            if (data.mood_history.length > 0) {
+                data.mood_history.forEach(mood => {
+                    const li = document.createElement("li");
+                    li.textContent = `${mood.date}: ${mood.mood} (Score: ${mood.score})`;
+                    moodList.appendChild(li);
+                });
+            } else {
+                moodList.innerHTML = "<li>No mood history found.</li>";
+            }
+
+            // Display Wearable Data
+            if (data.wearable_history.length > 0) {
+                data.wearable_history.forEach(wearable => {
+                    const li = document.createElement("li");
+                    li.textContent = `Steps: ${wearable.steps}, HR: ${wearable.avg_heart_rate} bpm, Stress: ${wearable.stress_level}`;
+                    wearableList.appendChild(li);
+                });
+            } else {
+                wearableList.innerHTML = "<li>No wearable data found.</li>";
+            }
+
+            // Render Stress Graph
+            renderStressGraph(data.stress_graph_data);
+
+        } catch (error) {
+            console.error("Failed to fetch profile:", error);
+            loadingMessage.style.display = 'none';
+            errorMessage.style.display = 'block';
+        }
+    }
+
+    function renderStressGraph(graphData) {
+        const ctx = document.getElementById('stressChart').getContext('2d');
+        const dates = Object.keys(graphData).sort();
+        const scores = dates.map(date => graphData[date]);
+
+        const stressLabels = {
+            1: 'Low 😊',
+            2: 'Moderate 😐',
+            3: 'High 😟'
+        };
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: dates,
+                datasets: [{
+                    label: 'Stress Index',
+                    data: scores,
+                    backgroundColor: 'rgba(63, 81, 181, 0.2)',
+                    borderColor: 'rgba(63, 81, 181, 1)',
+                    borderWidth: 2,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 3.5,
+                        ticks: {
+                            callback: function(value, index, values) {
+                                return stressLabels[value] || '';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+</body>
+</html>

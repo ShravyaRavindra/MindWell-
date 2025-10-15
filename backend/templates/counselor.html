@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindWell AI - Counselors</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+<div class="app-container">
+    <nav class="sidebar">
+        <h2 class="logo">🌿 MindWell</h2>
+        <ul>
+            <li><a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a></li>
+            <li><a href="{{ url_for('journal') }}" class="{% if request.endpoint == 'journal' %}active{% endif %}">Journal</a></li>
+            <li><a href="{{ url_for('chatbot') }}" class="{% if request.endpoint == 'chatbot' %}active{% endif %}">AI Chat</a></li>
+            <li><a href="{{ url_for('counselors') }}" class="{% if request.endpoint == 'counselors' %}active{% endif %}">Counselors</a></li>
+            <li><a href="{{ url_for('profile') }}" class="{% if request.endpoint == 'profile' %}active{% endif %}">Profile</a></li>
+            <li><a href="#" onclick="logout()">Logout</a></li>
+        </ul>
+    </nav>
+    <main class="main-content">
+        <h1>Find a Counselor</h1>
+        <p>Connect with professionals who can help you on your mental wellness journey.</p>
+        <div id="counselorList" class="counselor-cards-container">
+            </div>
+        <div id="loadingMessage">Loading counselors...</div>
+        <div id="errorMessage" style="display:none; color: red;">Failed to load counselors. Please try again later.</div>
+    </main>
+</div>
+<script>
+    function logout() {
+        localStorage.removeItem("user");
+        window.location.href = "{{ url_for('home') }}";
+    }
+    document.addEventListener("DOMContentLoaded", () => {
+        const user = JSON.parse(localStorage.getItem("user"));
+        if (!user || !user.username) {
+            window.location.href = "{{ url_for('home') }}";
+            return;
+        }
+        fetchCounselors();
+    });
+    async function fetchCounselors() {
+        const counselorList = document.getElementById("counselorList");
+        const loadingMessage = document.getElementById("loadingMessage");
+        const errorMessage = document.getElementById("errorMessage");
+        loadingMessage.style.display = 'block';
+        errorMessage.style.display = 'none';
+        counselorList.innerHTML = '';
+        try {
+            const response = await fetch("{{ url_for('get_counselors') }}");
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+            const counselors = await response.json();
+            loadingMessage.style.display = 'none';
+            counselors.forEach(counselor => {
+                const counselorCard = document.createElement("div");
+                counselorCard.className = "counselor-card";
+                let reviewsHtml = counselor.reviews.map(review =>
+                    `<p><strong>${review.user}:</strong> "${review.text}"</p>`
+                ).join('');
+                counselorCard.innerHTML = `
+                    <h3>${counselor.name}</h3>
+                    <p><strong>Specialty:</strong> ${counselor.specialty}</p>
+                    <p><strong>Bio:</strong> ${counselor.bio}</p>
+                    <p><strong>Patients Consulted:</strong> ${counselor.patients}</p>
+                    <p><strong>Rating:</strong> ${counselor.rating} / 5</p>
+                    <h4>Recent Reviews:</h4>
+                    <div class="reviews">
+                        ${reviewsHtml}
+                    </div>
+                    <button class="connect-btn">Connect</button>
+                `;
+                counselorList.appendChild(counselorCard);
+            });
+        } catch (error) {
+            console.error("Failed to fetch counselors:", error);
+            loadingMessage.style.display = 'none';
+            errorMessage.style.display = 'block';
+        }
+    }
+</script>
+</body>
+</html>
